@@ -13,7 +13,7 @@ BASE = 'https://www.messivsronaldo.app/page-data/'
 WHO = ('Messi', 'Ronaldo')
 
 def curl(url):
-    return subprocess.run(['curl', '-sSf', '--compressed', '--retry', '3', '-m', '120', url],
+    return subprocess.run(['curl', '-sSf', '--compressed', '--retry', '5', '--retry-all-errors', '-m', '120', url],
                           capture_output=True, check=True, text=True).stdout
 
 cache = {}
@@ -165,7 +165,7 @@ def main():
     all_pages.extend(all_paths())
     wanted = [p for p in all_pages if re.match(r'(club-stats|calendar-year-stats|international-stats|detailed-stats|all-time-stats|quizzes)(/|$)', p)
               and not re.search(r'-scored-against-most|-assist(ed)?-\w+-most|-scored-in-most|by-manager|by-shirt-number|bingo', p)]
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(2) as pool:
         list(pool.map(get, wanted))
     index = get('index')['data']
     core = {'keys': STATS, 'built': get('1000-goals-countdown')['data']['siteBuildMetadata']['buildTime']}
